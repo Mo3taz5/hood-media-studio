@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hood Media Studio</title>
+<meta name="theme-color" content="#080911">
+<meta name="description" content="Hood Media Studio — High-impact gaming news & video creator">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Tajawal:wght@500;700;900&family=Almarai:wght@700;800&family=Changa:wght@600;800&family=Lalezar&family=Reem+Kufi:wght@700&family=El+Messiri:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&family=Noto+Sans+Devanagari:wght@600;700;800;900&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body data-mode="image">
+<header class="top">
+  <div class="brand">HOOD MEDIA <small>Studio</small></div>
+  <div class="tabs">
+    <button id="tImg" class="on">Image</button>
+    <button id="tVid">Video</button>
+    <button id="tEdit">Photo Editor</button>
+  </div>
+  <div class="top-actions">
+    <button id="btnAiAgent" class="sm pri" title="AI News Journalist">🤖 AI Journalist</button>
+    <button id="btnPublish" class="sm pri btn-publish" title="Publish to Social Media">🚀 Publish & Social</button>
+    <button id="btnSaveProj" class="sm" title="Save Project (.hood)">💾 Save Project</button>
+    <label class="sm btn-file-lbl" title="Open Project (.hood)">📂 Open Project<input type="file" id="loadProjInput" accept=".hood,.json" hidden></label>
+    <select id="langSel" class="sm sel-compact lang-sel" title="Language (لغة المحتوى والقالب)">
+      <option value="en" selected>🇺🇸 English</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="pt-br">🇧🇷 Português</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="zh">🇨🇳 中文</option>
+    </select>
+    <button id="btnCopy" class="sm ionly" title="Copy Image to Clipboard (Ctrl+C)">📋 Copy</button>
+    <select id="exRes" class="sm sel-compact ionly" title="دقة التصدير">
+      <option value="1">1x (1080p)</option>
+      <option value="2">2x (Retina 4K)</option>
+    </select>
+    <select id="exFmt" class="sm sel-compact ionly" title="صيغة التصدير">
+      <option value="image/png">PNG</option>
+      <option value="image/webp">WebP</option>
+    </select>
+    <select id="vExFmt" class="sm sel-compact vonly" title="صيغة تصدير الفيديو">
+      <option value="mp4" selected>MP4 (فيديو عالي التوافق)</option>
+      <option value="webm">WebM (فيديو ويب)</option>
+    </select>
+    <button id="btnExportTemplateVideo" class="sm btn-template-video-export vonly" title="تصدير القالب كفيديو كروما خضراء أو شفاف بدون فيديو خلفية لاستخدامه كطبقة في بريمير وكاب كات">🎬 تصدير القالب كفيديو</button>
+    <button id="btnHelp" class="sm" title="اختصارات لوحة المفاتيح (?)">❓</button>
+    <button id="ex" class="pri">Export</button>
+  </div>
+</header>
+<nav class="ws-tabs-bar" id="wsTabsBar" aria-label="Project Tabs">
+  <div class="ws-tabs-scroll" id="wsTabsScroll">
+    <div class="ws-tabs-list" id="wsTabsList" role="tablist">
+      <!-- Dynamic tabs populated via JavaScript (main.js) -->
+    </div>
+    <button type="button" class="ws-btn-new-tab" id="btnNewProjectTab" title="New Project Tab (Ctrl+Alt+T)">
+      <span class="plus-icon">+</span>
+      <span class="ws-btn-new-lbl" id="lblNewTab">New Project</span>
+    </button>
+  </div>
+  <div class="ws-tabs-actions">
+    <button type="button" id="btnDupActiveProject" class="ws-tool-btn" title="Duplicate Active Project">
+      <span>⎘</span>
+      <span class="ws-tool-lbl" id="lblDupActive">Duplicate</span>
+    </button>
+    <label class="ws-tool-btn ws-btn-open-tab-lbl" title="Open .hood file in new tab">
+      <span>📂</span>
+      <span class="ws-tool-lbl" id="lblOpenNewTab">Open in New Tab</span>
+      <input type="file" id="loadProjNewTabInput" accept=".hood,.json" hidden>
+    </label>
+  </div>
+</nav>
+<div class="app">
+<aside class="side">
+<details class="grp" open><summary>الوسائط والكادر</summary>
+<div class="ionly"><label>صورة الخبر</label><input type="file" id="im" accept="image/*"><label class="ck"><input type="checkbox" id="au" checked>لون تلقائي من الصورة</label></div>
+<div class="vonly"><label>فيديو الخبر</label><input type="file" id="vf" accept="video/*"></div>
+<label id="lblFm">مقاس وأبعاد الكادر</label>
+<select id="fm">
+  <option value="1920x1080">16:9 بالعرض (1920×1080 - يوتيوب / ألعاب / PC)</option>
+  <option value="1080x1920">9:16 بالطول (1080×1920 - ريلز / تيك توك / شورتس)</option>
+  <option value="1080x1350" selected>4:5 بالطول (1080×1350 - فيد إنستغرام)</option>
+  <option value="1080x1080">1:1 مربع (1080×1080 - فيد مربع)</option>
+  <option value="2560x1440">16:9 دقة 2K QHD (2560×1440)</option>
+  <option value="3840x2160">16:9 دقة 4K UHD (3840×2160)</option>
+  <option value="2560x1080">21:9 سينمائي Ultrawide (2560×1080)</option>
+  <option value="custom">أبعاد مخصصة (Custom W × H...)</option>
+</select>
+<div class="canvas-dim-controller" id="canvasDimController">
+  <div class="dim-preset-pills" id="dimPresetPills">
+    <button type="button" class="dim-pill" data-preset="16:9" title="16:9 يوتيوب وبي سي (1920×1080)">16:9</button>
+    <button type="button" class="dim-pill" data-preset="9:16" title="9:16 ريلز وتيك توك (1080×1920)">9:16</button>
+    <button type="button" class="dim-pill active" data-preset="4:5" title="4:5 فيد إنستغرام (1080×1350)">4:5</button>
+    <button type="button" class="dim-pill" data-preset="1:1" title="1:1 مربع (1080×1080)">1:1</button>
+    <button type="button" class="dim-pill" data-preset="21:9" title="21:9 ألترا وايد (2560×1080)">21:9</button>
+  </div>
+  <div class="dim-inputs-row">
+    <div class="dim-input-grp">
+      <span class="dim-lbl" id="lblDimW">العرض W</span>
+      <input type="number" id="vDimW" min="240" max="7680" step="10" value="1080">
+    </div>
+    <button type="button" class="btn-dim-swap" id="btnDimSwap" title="تبديل العرض والارتفاع (Swap ⇄)">⇄</button>
+    <div class="dim-input-grp">
+      <span class="dim-lbl" id="lblDimH">الارتفاع H</span>
+      <input type="number" id="vDimH" min="240" max="7680" step="10" value="1350">
+    </div>
+    <button type="button" class="btn-dim-apply" id="btnDimApply" title="تطبيق الأبعاد">✓</button>
+  </div>
+  <div class="dim-status-row">
+    <span class="dim-badge-aspect" id="dimAspectBadge">4:5</span>
+    <span class="dim-badge-res" id="dimResBadge">1080 × 1350 px</span>
+    <label class="dim-lock-label ck" title="قفل نسبة العرض إلى الارتفاع عند تعديل الأبعاد">
+      <input type="checkbox" id="dimLockRatio" checked>
+      <span id="lblDimLock">قفل النسبة</span>
+    </label>
+  </div>
+</div>
+<label>سماكة الإطار</label><input type="range" id="bw" min="0" max="60" step="1" value="16">
+<label>ملاءمة الوسائط للإطار</label>
+<div class="btnrow"><button id="fitC">احتواء</button><button id="fitF">ملء</button><button id="fitS">تمديد</button></div>
+<label>الأبعاد (بكسل)</label>
+<div class="dim"><input type="number" id="rw" min="10"><span>×</span><input type="number" id="rh" min="10"></div>
+<label class="ck"><input type="checkbox" id="rl" checked>قفل النسبة</label>
+<button id="rz" class="pri wide">تطبيق الأبعاد (Resize)</button>
+<label class="ck"><input type="checkbox" id="bl" checked>خلفية ضبابية خلف الوسائط</label>
+<label class="ck"><input type="checkbox" id="tf" checked>مقابض التحويل على المعاينة</label>
+<label class="ck"><input type="checkbox" id="lk" checked>قفل النسبة من الزوايا (Shift يعكسه، Alt من المركز)</label>
+<div class="two"><div><label>العرض</label><input type="range" id="scx" min="0.02" max="8" step="any" value="1"></div><div><label>الارتفاع</label><input type="range" id="scy" min="0.02" max="8" step="any" value="1"></div>
+<div><label>أفقي</label><input type="range" id="px" min="-1600" max="1600" step="any" value="0"></div><div><label>عمودي</label><input type="range" id="py" min="-1600" max="1600" step="any" value="0"></div></div>
+<label class="ck"><input type="checkbox" id="sf">الخط الآمن لشبكة البروفايل (معاينة فقط)</label>
+</details>
+
+<details class="grp vonly" open><summary>ألوان وتأثيرات الفيديو</summary>
+<label>فلتر ألوان الفيديو</label>
+<select id="vPreset">
+  <option value="normal">طبيعي</option>
+  <option value="cyberpunk">سايبر بانك (Neon)</option>
+  <option value="cinematic">سينمائي دافئ</option>
+  <option value="noir">ألعاب Noir</option>
+  <option value="vibrant">مشبع ساطع</option>
+</select>
+<div class="two">
+  <div><label>السطوع</label><input type="range" id="vBright" min="80" max="130" value="100"></div>
+  <div><label>التباين</label><input type="range" id="vContrast" min="80" max="140" value="100"></div>
+</div>
+<div class="two">
+  <div><label>التشبع</label><input type="range" id="vSat" min="0" max="180" value="100"></div>
+  <div><label>تعتيم الأطراف (Vignette)</label><input type="range" id="vVignette" min="0" max="80" value="0"></div>
+</div>
+<label>حركة ظهور العناوين</label>
+<select id="animStyle">
+  <option value="pop">قفزة نابضة (Pop)</option>
+  <option value="slide">انزلاق سلس (Slide)</option>
+  <option value="fade">تلاشي ناعم (Fade)</option>
+  <option value="typewriter">آلة كاتبة (Typewriter)</option>
+</select>
+<label id="lblVidExportFmt">صيغة تصدير الفيديو (Video Format)</label>
+<select id="vSidebarFmt">
+  <option value="mp4" selected>MP4 (صيغة الفيديو القياسية H.264 / AAC)</option>
+  <option value="webm">WebM (VP9 / متصفحات الويب)</option>
+</select>
+<div class="two">
+  <div>
+    <label>جودة التصدير</label>
+    <select id="vBitrate">
+      <option value="6000000">عادي (6 Mbps)</option>
+      <option value="12000000">عالي (12 Mbps)</option>
+      <option value="18000000">فائق (18 Mbps)</option>
+    </select>
+  </div>
+  <div>
+    <label>الإطارات (FPS)</label>
+    <select id="vFps">
+      <option value="30">30 FPS</option>
+      <option value="60">60 FPS (فائق السلاسة)</option>
+    </select>
+  </div>
+</div>
+
+<div class="template-video-promo-box">
+  <div class="tpl-promo-head">
+    <span class="tpl-promo-icon">🎬</span>
+    <b>تصدير القالب كفيديو (NLE Overlay)</b>
+  </div>
+  <small>تصدير العنوان والكروت والترجمة والشعار كفيديو كروما خضراء أو شفاف، جاهز للتركيب كطبقة ثانية في بريمير وكاب كات بدون الحاجة لفيديو خلفية.</small>
+  <button type="button" id="btnExportTemplateVideoSidebar" class="sm pri wide btn-tpl-export-act">🎬 تصدير القالب كفيديو (كروما / شفاف)</button>
+</div>
+</details>
+
+<details class="grp vonly" id="secOutro" open>
+  <summary>🎬 شاشة النهاية (Outro / End Screen)</summary>
+  
+  <!-- Outro Master Enable Switch -->
+  <div class="outro-header-toggle">
+    <label class="ck outro-enable-ck" for="chkOutroEnable">
+      <input type="checkbox" id="chkOutroEnable">
+      <b>تفعيل شاشة النهاية تلقائياً عند التصدير</b>
+    </label>
+  </div>
+
+  <div id="outroControlsGroup" class="outro-controls-group">
+    <!-- Outro Image Upload / Drop Card -->
+    <div class="outro-drop-card" id="outroDropCard">
+      <input type="file" id="outroImageInput" accept="image/*" hidden>
+      
+      <!-- Empty State -->
+      <div id="outroEmptyState" class="outro-empty-state">
+        <div class="outro-drop-icon" aria-hidden="true">🖼️</div>
+        <div class="outro-drop-title">اختر أو اسحب صورة شاشة النهاية</div>
+        <div class="outro-drop-hint">PNG, JPG, WebP (شعار القناة، بطاقة ختام، أفاتار)</div>
+      </div>
+
+      <!-- Preview State (Shown when image loaded) -->
+      <div id="outroPreviewState" class="outro-preview-state" style="display:none;">
+        <div class="outro-thumb-wrapper">
+          <img id="outroThumbImg" class="outro-thumb-img" alt="Outro">
+        </div>
+        <div class="outro-action-bar">
+          <button type="button" id="btnOutroChangeImg" class="sm outro-action-btn">تغيير</button>
+          <button type="button" id="btnOutroRemoveImg" class="sm outro-action-btn del">حذف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outro Motion Effect -->
+    <label for="selOutroEffect">حركة وتأثير الأوترو (Outro Motion Effect)</label>
+    <select id="selOutroEffect" class="wide sel-compact">
+      <option value="zoom-glow" selected>🌟 تكبير نابض مع توهج (Zoom Punch &amp; Glow)</option>
+      <option value="cinematic-drift">🎥 انجراف سينمائي بطيء (Cinematic Drift)</option>
+      <option value="blur-fade">✨ تلاشي ضبابي سلس (Smooth Blur &amp; Focus)</option>
+      <option value="glitch-burst">⚡ وميض رقمي سايبر (Cyberpunk Glitch Burst)</option>
+      <option value="pulse-zoom">💓 نبض إيقاعي (Rhythmic Pulse)</option>
+    </select>
+
+    <!-- Duration & Video Transition -->
+    <div class="two">
+      <div class="outro-field-item">
+        <div class="outro-slider-header">
+          <label for="rngOutroDuration">مدة الأوترو</label>
+          <span id="lblOutroDurationVal" class="outro-dur-badge">2.5s</span>
+        </div>
+        <input type="range" id="rngOutroDuration" min="1.0" max="6.0" step="0.5" value="2.5">
+      </div>
+      <div class="outro-field-item">
+        <label for="selOutroTransition">الانتقال من الفيديو</label>
+        <select id="selOutroTransition" class="sel-compact">
+          <option value="crossfade" selected>تداخل سلس (Crossfade)</option>
+          <option value="dip-black">تعتيم أسود (Dip to Black)</option>
+          <option value="cut">قطع مباشر (Direct Cut)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Backdrop Style -->
+    <div class="outro-field-item">
+      <label for="selOutroBgStyle">خلفية الأوترو</label>
+      <select id="selOutroBgStyle" class="sel-compact">
+        <option value="blur" selected>ضبابي من الصورة (Blur Backdrop)</option>
+        <option value="gradient">تدرج ألعاب داكن (Dark Gradient)</option>
+        <option value="black">أسود كامل (Pure Black)</option>
+      </select>
+    </div>
+
+    <!-- Interactive Canvas Preview Button -->
+    <button type="button" id="btnPreviewOutro" class="sm pri wide btn-outro-preview">
+      <span class="btn-icon">▶️</span> معاينة شاشة النهاية (Preview Outro)
+    </button>
+  </div>
+</details>
+
+<details class="grp" open><summary>هوية الصفحة</summary>
+<label>لغة القالب والاتجاه</label>
+<div class="lang-bar" id="edLangBar">
+  <button type="button" class="lang-btn" data-lang="ar" title="العربية (RTL)">🇸🇦 العربية</button>
+  <button type="button" class="lang-btn on" data-lang="en" title="English (LTR)">🇺🇸 English</button>
+  <button type="button" class="lang-btn" data-lang="pt-br" title="Português">🇧🇷 Português</button>
+  <button type="button" class="lang-btn" data-lang="es" title="Español">🇪🇸 Español</button>
+  <button type="button" class="lang-btn" data-lang="hi" title="हिन्दी">🇮🇳 हिन्दी</button>
+  <button type="button" class="lang-btn" data-lang="zh" title="中文">🇨🇳 中文</button>
+</div>
+<label>اسم الصفحة (بجانب الشعار)</label><input type="text" id="nm" value="HOOD MEDIA">
+<label>التاغ</label><input type="text" id="tg" value="خبر جديد"><div class="chips" id="tp"></div>
+<label>حساب الصفحة</label><input type="text" id="hd" value="@hoodinsiderz">
+<label>المصدر (اختياري)</label><input type="text" id="sr" placeholder="مثال: IGN">
+<label>لون الخبر</label><div class="sw" id="sw"></div><input type="color" id="cc" value="#7c6fff">
+<div class="go-slider-wrap">
+  <div class="go-header-row">
+    <label for="go" id="lblGlowOpacity">شفافية شعاع وتوهج لون الخبر</label>
+    <span id="goVal" class="go-badge">80%</span>
+  </div>
+  <input type="range" id="go" min="0" max="100" value="80" step="5">
+</div>
+<label>لوغو الصفحة (اختياري)</label><input type="file" id="lg" accept="image/*">
+<label>شارات المنصات</label><div class="cks"><label class="ck"><input type="checkbox" id="p_pc">PC</label><label class="ck"><input type="checkbox" id="p_ps">PS5</label><label class="ck"><input type="checkbox" id="p_xb">Xbox</label><label class="ck"><input type="checkbox" id="p_sw">Switch</label></div><button id="sh">تبديل ترتيب الشارات</button>
+<div class="btnrow" style="margin-top:12px"><button id="rstDraft" class="sm wide">↺ تفريغ المسودة</button></div>
+</details>
+
+<details class="grp" open id="grpArrangement"><summary>ترتيب وتوزيع الكروت (Arrangement)</summary>
+<label>نمط التوزيع (Layout Mode)</label>
+<select id="arrLayout">
+  <option value="auto" selected>تلقائي ذكي (Smart Auto)</option>
+  <option value="1col">عمود واحد كلاسيكي (1 Column)</option>
+  <option value="2col">عمودين مدمجين (2 Columns Grid)</option>
+</select>
+
+<label>كثافة وحجم الكروت (Card Size & Density)</label>
+<select id="arrDensity">
+  <option value="auto" selected>تلقائي متجاوب (Auto Responsive)</option>
+  <option value="compact">مدمج ناعم (Compact)</option>
+  <option value="standard">قياسي كبير (Standard)</option>
+  <option value="custom">مخصص (Custom)…</option>
+</select>
+
+<div id="arrCustomRow" style="display:none">
+  <label>ارتفاع الكرت اليدوي (<span id="arrCardHeightVal">50</span>px)</label>
+  <input type="range" id="arrCardHeight" min="28" max="78" value="50">
+</div>
+
+<label>محاذاة الكروت</label>
+<div class="btnrow" id="arrAlignRow">
+  <button type="button" id="arrAlignR" class="sm" data-align="right">يمين</button>
+  <button type="button" id="arrAlignC" class="sm on" data-align="center">وسط</button>
+  <button type="button" id="arrAlignL" class="sm" data-align="left">يسار</button>
+</div>
+
+<label>الموضع الرأسي لكتلة النص (<span id="arrYOffsetVal">0</span>px)</label>
+<input type="range" id="arrYOffset" min="-250" max="250" value="0" step="5">
+
+<label>التباعد بين الكروت (<span id="arrGapVal">6</span>px)</label>
+<input type="range" id="arrGap" min="2" max="16" value="6" step="1">
+</details>
+
+<details class="grp" open id="grpTemplateElements">
+  <summary id="sumTemplateElements">عناصر وتخطيط القالب (Template Elements & Layout)</summary>
+
+  <!-- Interactive Move Mode Toggle -->
+  <label class="ck" style="margin-bottom:8px">
+    <input type="checkbox" id="tplInteractiveMode" checked>
+    <span id="lblTplInteractiveMode">تحريك وتحديد عناصر القالب على الكادر (Interactive Move Mode)</span>
+  </label>
+
+  <!-- Element Selector Pills -->
+  <label id="lblTplSelectElem">العنصر المحدد للتعديل:</label>
+  <div class="tpl-elem-pills" id="tplElemPills">
+    <button type="button" class="tpl-pill on" data-elem="brand">🏢 الشعار والهوية</button>
+    <button type="button" class="tpl-pill" data-elem="tag">🏷️ التاغ</button>
+    <button type="button" class="tpl-pill" data-elem="source">📰 المصدر</button>
+    <button type="button" class="tpl-pill" data-elem="headline">📢 العنوان</button>
+    <button type="button" class="tpl-pill" data-elem="details">🃏 الكروت</button>
+    <button type="button" class="tpl-pill" data-elem="platforms">🎮 المنصات</button>
+    <button type="button" class="tpl-pill" data-elem="footer">⚡ التذييل</button>
+  </div>
+
+  <!-- Inspector Dock for Selected Element -->
+  <div class="tpl-inspector-dock" id="tplInspectorDock">
+    <div class="tpl-inspector-header">
+      <span class="tpl-badge" id="tplActiveBadge">🏢 الشعار والهوية</span>
+      <label class="ck tpl-vis-toggle" id="tplVisToggleWrap">
+        <input type="checkbox" id="tplElemVisible" checked>
+        <span id="lblTplElemVisible">إظهار العنصر</span>
+      </label>
+    </div>
+
+    <!-- Single Element Controls -->
+    <div id="tplSingleControls">
+      <!-- Quick Anchor Presets -->
+      <label id="lblTplAnchor" style="margin-top:6px">إرساء سريع (Quick Anchor):</label>
+      <div class="btnrow tpl-anchor-row" id="tplAnchorRow">
+        <button type="button" class="sm" data-anchor="auto">تلقائي</button>
+        <button type="button" class="sm" data-anchor="top">أعلى</button>
+        <button type="button" class="sm" data-anchor="center">وسط</button>
+        <button type="button" class="sm" data-anchor="bottom">أسفل</button>
+      </div>
+
+      <!-- Sliders Grid -->
+      <div class="two" style="margin-top:8px">
+        <div>
+          <label id="lblTplX">أفقي X (<span id="tplXVal">0</span>px)</label>
+          <input type="range" id="tplX" min="-600" max="600" value="0" step="2">
+        </div>
+        <div>
+          <label id="lblTplY">عمودي Y (<span id="tplYVal">0</span>px)</label>
+          <input type="range" id="tplY" min="-600" max="600" value="0" step="2">
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:4px">
+        <div>
+          <label id="lblTplScale">الحجم (<span id="tplScaleVal">100</span>%)</label>
+          <input type="range" id="tplScale" min="70" max="150" value="100" step="2">
+        </div>
+        <div>
+          <label id="lblTplAlign">المحاذاة الأفقية</label>
+          <select id="tplAlign">
+            <option value="auto">تلقائي حسب اللغة</option>
+            <option value="center">وسط</option>
+            <option value="right">يمين</option>
+            <option value="left">يسار</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btnrow" style="margin-top:10px">
+        <button type="button" id="btnResetTplElem" class="sm">↺ إعادة ضبط هذا العنصر</button>
+        <button type="button" id="btnResetAllTpl" class="sm">↺ إعادة ضبط كل مواقع القالب</button>
+      </div>
+    </div>
+
+    <!-- Multi-Element Group Controls (Active when 2+ elements selected) -->
+    <div id="tplGroupControls" style="display:none">
+      <div class="tpl-group-hint" id="tplGroupHint">🎯 وضع التحديد والتحريك الجماعي (اسحب العناصر معاً على الكادر أو استخدم أزرار التحريك)</div>
+      <label id="lblTplGroupNudge" style="margin-top:8px">تحريك جماعي للعناصر المحددة:</label>
+      <div class="btnrow tpl-group-nudge-grid" style="margin-top:4px">
+        <button type="button" class="sm" id="btnGroupNudgeUp" title="تحريك لأعلى">▲ أعلى</button>
+        <button type="button" class="sm" id="btnGroupNudgeDown" title="تحريك لأسفل">▼ أسفل</button>
+        <button type="button" class="sm" id="btnGroupNudgeLeft" title="تحريك لليسار">◀ يسار</button>
+        <button type="button" class="sm" id="btnGroupNudgeRight" title="تحريك لليمين">▶ يمين</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button type="button" id="btnResetTplGroup" class="sm">↺ إعادة ضبط العناصر المحددة</button>
+        <button type="button" id="btnDeselectAllTpl" class="sm">✕ إلغاء التحديد</button>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="grp"><summary>ستايل النص</summary>
+<div class="gr"><span>لون العنوان</span><input type="color" id="hc" value="#ffffff"><span>لون الكلمات المميزة</span><input type="color" id="hl" value="#a79fff"><span>لون نص التفاصيل</span><input type="color" id="dc" value="#ffffff"><span>لون شريط التفاصيل</span><input type="color" id="bc" value="#07070f"></div>
+<label class="ck"><input type="checkbox" id="hf" checked>الكلمات المميزة تتبع لون الخبر</label>
+<label>شفافية شريط التفاصيل</label><input type="range" id="bo" min="0.2" max="1" step="0.01" value="0.92">
+<label>أقصى حجم للعنوان</label><input type="range" id="hs" min="52" max="110" value="88">
+<label>الخط</label><select id="ff"><option>Cairo</option><option>Tajawal</option><option>Almarai</option><option>Changa</option><option>Lalezar</option><option>Reem Kufi</option><option>El Messiri</option></select>
+<button id="rst">إعادة ضبط التنسيق</button>
+</details>
+</aside>
+
+<main class="stage">
+<div class="card canvasbox" id="dropArea">
+  <div class="stage-nav">
+    <div class="zoom-controls">
+      <button id="zOut" class="sm" title="تصغير (Ctrl + العجلة)">−</button>
+      <span id="zVal" class="z-badge">ملاءمة</span>
+      <button id="zIn" class="sm" title="تكبير (Ctrl + العجلة)">+</button>
+      <button id="zFit" class="sm" title="ملاءمة الشاشة">ملاءمة</button>
+      <button id="z100" class="sm" title="100% الحجم الفعلي">1:1</button>
+    </div>
+    <div class="stage-tools">
+      <button type="button" id="btnStageAspect" class="sm btn-stage-aspect" title="أبعاد ومقاس الكادر الحالي (انقر للتركيز على إعدادات المقاس)">
+        <span id="stageAspectVal">1080×1350 (4:5)</span>
+      </button>
+      <button id="pipette" class="sm" title="التقاط لون من الشاشة (EyeDropper)">🎨 قطارة</button>
+    </div>
+  </div>
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="tr vonly">
+    <button id="pp">▶ تشغيل</button>
+    <button id="bPrevFrame" class="sm" title="إطار للخلف (,)">⏮</button>
+    <button id="bNextFrame" class="sm" title="إطار للأمام (.)">⏭</button>
+    <input type="range" id="sc" min="0" max="1" step="0.01" value="0">
+    <span id="tm">0:00</span>
+    <select id="vSpeed" class="sm sel-compact" title="سرعة التشغيل">
+      <option value="0.5">0.5x</option>
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1.0x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2.0x</option>
+    </select>
+  </div>
+  <button id="ex2" class="pri wide">تصدير</button>
+</div>
+
+<div class="card vonly" id="tlc"><b>التايملاين المتعدد (Multi-Track NLE Timeline)</b>
+<div class="tlbar">
+  <div class="tl-tools-group">
+    <button type="button" class="sm btn-tl-tool on" id="btnToolSelect" title="أداة التحديد والتحريك (V - Selection Tool)">↖ تحديد (V)</button>
+    <button type="button" class="sm btn-tl-tool" id="btnToolRazor" title="أداة الموس / القص المباشر (C - Razor Tool)">✂ قص (C)</button>
+  </div>
+  <button class="sm" id="tlSplit">✂ تقسيم</button>
+  <button class="sm" id="tlDup" title="تكرار المقطع المحدد (Ctrl+D / Duplicate Clip)">📋 تكرار المقطع</button>
+  <button class="sm" id="tlDel">🗑 حذف المقطع</button>
+  <button class="sm" id="tlRipple" title="حذف ريبيل مع إغلاق الفراغ (Ripple Delete)">⚡ حذف ريبيل</button>
+  <div class="tl-add-group">
+    <button type="button" class="sm btn-tl-add-track" id="btnAddVideoTrack" title="إضافة مسار فيديو جديد (Add Video Track)">➕ تراك فيديو</button>
+    <button type="button" class="sm btn-tl-add-track" id="btnAddAudioTrack" title="إضافة مسار صوتي جديد (Add Audio Track)">➕ تراك صوت</button>
+    <button type="button" class="sm btn-tl-add-track" id="btnAddTextClip" title="إضافة شريحة نصية جديدة عند موضع المؤشر (Add Text Segment)">➕ إضافة نص</button>
+    <label class="btn-tl-add" title="إضافة ملف أو ملفات فيديو كطبقات أو مقاطع متعددة">
+      <span>📁 استيراد فيديو</span>
+      <input type="file" id="inputAddVideo" accept="video/*" multiple hidden>
+    </label>
+    <label class="btn-tl-add" title="إضافة ملف أو ملفات صوت وموسيقى تصويرية">
+      <span>🎵 استيراد صوت</span>
+      <input type="file" id="inputAddAudio" accept="audio/*" multiple hidden>
+    </label>
+    <select id="tlBatchMode" class="sm tl-batch-select" title="نمط إدراج المقاطع المتعددة (Sequence vs Stack)">
+      <option value="sequence">متتالي (Sequence)</option>
+      <option value="stack">متراكب (Stack)</option>
+    </select>
+  </div>
+  <div class="tl-smpte-box" id="tlSmpteBox" title="توقيت العرض الرقمي SMPTE Timecode (HH:MM:SS:FF @ 30fps)">
+    <span class="tl-smpte-label">SMPTE</span>
+    <span class="tl-smpte-time" id="tlSmpteTime">00:00:00:00</span>
+  </div>
+  <button class="sm" id="tlZo">−</button>
+  <button class="sm" id="tlZi">+</button>
+  <button class="sm" id="tlFit">ملاءمة</button>
+  <label class="inl"><input type="checkbox" id="snap" checked>التصاق</label>
+</div>
+<div class="tlbar">قص: من <input type="number" id="ti" value="0" step="0.1" min="0"><button class="sm" id="bIn">من المؤشر</button> إلى <input type="number" id="to" value="0" step="0.1" min="0"><button class="sm" id="bOut">من المؤشر</button><label class="inl"><input type="checkbox" id="mute">كتم</label><input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="width:90px"></div>
+<div class="tl" id="tl" dir="ltr"><div class="tlin" id="tlin">
+<div class="row rl"><div class="tn">مسطرة</div><div class="lane ruler" id="ruler"></div></div>
+<div id="tlDynamicTracks" class="tl-dynamic-tracks">
+  <!-- Dynamic track rows (Vn, TXT, An) rendered dynamically by timeline.js -->
+</div>
+<div id="hoodMediaPool" style="position:absolute;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;top:-9999px;left:-9999px;"></div>
+<div class="ph" id="ph"></div></div></div>
+<small style="color:var(--mu);font-size:12px">Space تشغيل · ←/→ خطوة (Shift = ثانية) · ,/. إطار · S تقسيم · Delete حذف · Ctrl+عجلة للتكبير · اسحب المقطع لتغيير التوقيت</small></div>
+
+<div class="card vonly clip-inspector" id="clipInspector" style="display:none">
+  <div class="ci-head">
+    <div class="ci-title-wrap">
+      <span class="ci-badge" id="ciClipBadge">V2 Overlay</span>
+      <b id="ciClipTitle">خصائص المقطع المحدد (Clip Inspector)</b>
+    </div>
+    <div class="ci-actions">
+      <button type="button" class="sm" id="btnCiDeleteClip" title="حذف المقطع">🗑 حذف المقطع</button>
+      <button type="button" class="sm" id="btnCiClose" title="إغلاق">✕</button>
+    </div>
+  </div>
+  <div class="ci-body">
+    <!-- Video Transform Section (EffectCraft) -->
+    <div class="ci-sec" id="ciVideoSec">
+      <div class="ci-sec-title">🎬 تحويل وتراكب الفيديو (Transform & Compositing)</div>
+      <div class="ci-layer-panel" id="ciLayerPanel" style="background:rgba(255,255,255,0.03);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--tx-bright);">🎬 أسبقية الظهور والطبقات (Layer Stacking)</span>
+          <span class="track-layer-badge" id="ciLayerStatusBadge">في المقدمة 🔝</span>
+        </div>
+        <p id="ciLayerStatusHint" style="font-size:10.5px;color:var(--mu);margin:0 0 8px 0;">حدد من يظهر فوق الآخر على شاشة الفيديو.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="sm" id="btnCiLayerTop" title="جعل هذا الفيديو يظهر في أعلى المقدمة فوق جميع الفيديوهات">🔝 أعلى المقدمة (فوق الكل)</button>
+          <button type="button" class="sm" id="btnCiLayerBottom" title="جعل هذا الفيديو يظهر في أدنى الخلفية تحت جميع الفيديوهات">🧱 أدنى الخلفية (تحت الكل)</button>
+          <button type="button" class="sm" id="btnCiLayerUp" title="رفع هذا الفيديو طبقة واحدة للأعلى">▲ رفع طبقة للأعلى</button>
+          <button type="button" class="sm" id="btnCiLayerDown" title="خفض هذا الفيديو طبقة واحدة للأسفل">▼ خفض طبقة للأسفل</button>
+        </div>
+      </div>
+      <div class="ci-grid-presets">
+        <button type="button" class="sm ci-preset-btn" data-preset="fullscreen">ملء الشاشة 100%</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="fit">ملاءمة Fit</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="cover">تغطية Cover</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="center">وسط الشاشة</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="split-left">◧ نصف الشاشة يسار</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="split-right">◨ نصف الشاشة يمين</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-br">↘ زاوية يمين تحت</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-tr">↗ زاوية يمين فوق</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-tl">↖ زاوية يسار فوق</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-bl">↙ زاوية يسار تحت</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-top-center">⬆ زاوية وسط أعلى</button>
+        <button type="button" class="sm ci-preset-btn" data-preset="pip-bottom-center">⬇ زاوية وسط أسفل</button>
+      </div>
+      <div class="ci-scale-box" style="background:rgba(255,255,255,0.03);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--tx-bright);">📐 التحجيم والتمطيط (Scale & Stretch)</span>
+          <button type="button" class="sm" id="btnCiLockAspect" title="قفل / فك قفل النسبة بين العرض والطول" style="padding:2px 8px;font-size:11px;cursor:pointer;">
+            <span id="ciLockAspectIcon">🔗</span> <span id="ciLockAspectText">النسبة مقفلة</span>
+          </button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label style="font-size:11px;margin:0;">العرض (Width: <span id="ciScaleXVal">100</span>%)
+            <input type="range" id="ciScaleX" min="10" max="300" value="100" style="width:100%;">
+          </label>
+          <label style="font-size:11px;margin:0;">الارتفاع (Height: <span id="ciScaleYVal">100</span>%)
+            <input type="range" id="ciScaleY" min="10" max="300" value="100" style="width:100%;">
+          </label>
+        </div>
+        <div style="margin-top:6px;">
+          <label style="font-size:11px;margin:0;display:flex;justify-content:space-between;">
+            <span>الحجم الموحد (Uniform Scale: <span id="ciScaleVal">100</span>%)</span>
+          </label>
+          <input type="range" id="ciScale" min="10" max="300" value="100" style="width:100%;">
+        </div>
+      </div>
+      <div class="ci-row-fields">
+        <label>التدوير (Rotation: <span id="ciRotVal">0</span>°)
+          <input type="range" id="ciRot" min="-180" max="180" value="0">
+        </label>
+        <label>الشفافية (Opacity: <span id="ciOpacityVal">100</span>%)
+          <input type="range" id="ciOpacity" min="0" max="100" value="100">
+        </label>
+        <label>الموضع الأفقي X (<span id="ciPosXVal">0</span>px)
+          <input type="range" id="ciPosX" min="-540" max="540" value="0">
+        </label>
+        <label>الموضع الرأسي Y (<span id="ciPosYVal">0</span>px)
+          <input type="range" id="ciPosY" min="-960" max="960" value="0">
+        </label>
+        <label>نمط الدمج (Blend Mode)
+          <select id="ciBlendMode">
+            <option value="source-over">عادي (Normal)</option>
+            <option value="screen">شاشة (Screen - شفاف للأسود)</option>
+            <option value="multiply">ضرب (Multiply)</option>
+            <option value="overlay">تراكب (Overlay)</option>
+            <option value="lighter">إضاءة (Lighter / Add)</option>
+            <option value="difference">فرق (Difference)</option>
+          </select>
+        </label>
+      </div>
+      <!-- Chroma Key Green/Blue Screen Section -->
+      <div class="ci-chroma-box">
+        <label class="ck">
+          <input type="checkbox" id="ciChromaKey">
+          <span>⚡ تفريغ الكروما وعزل الخلفية (Chroma Keying)</span>
+        </label>
+        <div class="ci-chroma-fields" id="ciChromaFields" style="display:none">
+          <label>لون الكروما: <input type="color" id="ciChromaColor" value="#00ff00"></label>
+          <label>حساسية العزل (<span id="ciChromaTolVal">25</span>%):
+            <input type="range" id="ciChromaTol" min="5" max="60" value="25">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio Section (FilmCraft) -->
+    <div class="ci-sec" id="ciAudioSec">
+      <div class="ci-sec-title">🔊 هندسة الصوت والمؤثرات (Audio Mixer)</div>
+      <div class="ci-row-fields">
+        <label>مستوى الصوت (<span id="ciVolVal">100</span>%)
+          <input type="range" id="ciVol" min="0" max="200" value="100">
+        </label>
+        <label class="ck">
+          <input type="checkbox" id="ciMute">
+          <span>كتم صوت هذا المقطع</span>
+        </label>
+        <label class="ck" id="ciLoopWrap">
+          <input type="checkbox" id="ciLoop">
+          <span>تكرار مستمر (Loop)</span>
+        </label>
+        <label>ظهور تدريجي Fade In (<span id="ciFadeInVal">0</span>s)
+          <input type="range" id="ciFadeIn" min="0" max="5" step="0.5" value="0">
+        </label>
+        <label>تلاشي تدريجي Fade Out (<span id="ciFadeOutVal">0</span>s)
+          <input type="range" id="ciFadeOut" min="0" max="5" step="0.5" value="0">
+        </label>
+      </div>
+    </div>
+
+    <!-- Text Segment Section (Subtitles / Headlines) -->
+    <div class="ci-sec" id="ciTextSec" style="display:none">
+      <div class="ci-sec-title">📝 تحرير النص والترجمة (Text Segment)</div>
+      <div class="ci-row-fields">
+        <label>عنوان الخبر (Headline)
+          <input type="text" id="ciTextHead" dir="auto" placeholder="عنوان الخبر...">
+        </label>
+        <label>تفاصيل الخبر (Details)
+          <textarea id="ciTextDetails" dir="auto" rows="3" placeholder="تفاصيل الخبر..."></textarea>
+        </label>
+        <div style="display:flex;gap:8px">
+          <label style="flex:1">وقت الظهور (ثواني)
+            <input type="number" id="ciTextTime" min="0" step="0.1">
+          </label>
+          <label style="flex:1">مدة العرض (ثواني)
+            <input type="number" id="ciTextDur" min="0.2" step="0.1" value="4">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time & Trimming Section -->
+    <div class="ci-sec" id="ciTimingSec">
+      <div class="ci-sec-title">⏱ التوقيت والقص (Timing)</div>
+      <div class="ci-timing-grid">
+        <label>البداية على التايملاين (ثواني): <input type="number" id="ciStart" min="0" step="0.1"></label>
+        <label>المدة (ثواني): <input type="number" id="ciDur" min="0.2" step="0.1"></label>
+        <label>إزاحة المصدر In-Point: <input type="number" id="ciOffset" min="0" step="0.1"></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card"><b>النص <span class="vonly">(الشرح يتغير مع الوقت)</span></b>
+<div class="chips" id="pal"></div><div id="pk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div><small style="color:var(--mu);font-size:12px">حدد كلمة بالعنوان (أو ضع المؤشر داخلها) ثم اضغط اللون. الأرقام ألوان، وتقدر تعدّل لونها من المربعات تحتها.</small><div id="sg"></div><button id="ad" class="vonly">+ مقطع جديد عند الوقت الحالي</button></div>
+<div id="msg"></div>
+</main>
+</div>
+
+<section id="editor">
+<aside class="side">
+<details class="grp" open><summary>المستند</summary>
+<label>المقاس</label><select id="edPreset"><option value="1080x1350">4:5 — 1080×1350</option><option value="1080x1080">1:1 — 1080×1080</option><option value="1080x1920">9:16 — 1080×1920</option><option value="1920x1080">16:9 — 1920×1080</option></select>
+<label>الخلفية</label><select id="edBg"><option value="">شفافة</option><option value="#ffffff">أبيض</option><option value="#000000">أسود</option><option value="custom">لون مخصص…</option></select>
+<input type="color" id="edBgC" value="#7c6fff">
+</details>
+
+<details class="grp" open><summary>الأدوات والتحديد (Photoshop)</summary>
+<div class="toolrow" id="edTools">
+  <button data-t="move" class="on" title="أداة التحريك والتحويل (V)">تحويل (V)</button>
+  <button data-t="rect" title="تحديد مستطيل (M)">مستطيل (M)</button>
+  <button data-t="ellipse" title="تحديد بيضاوي">بيضاوي</button>
+  <button data-t="lasso" title="حبل التحديد الحر (L)">حبل حر (L)</button>
+  <button data-t="poly" title="حبل التحديد المضلع">حبل مضلع</button>
+  <button data-t="wand" title="العصا السحرية بالتفاوت اللوني (W)">عصا سحرية (W)</button>
+  <button data-t="box-sam" title="تحديد ذكي بسحب مربع (B)">مربع ذكي (B)</button>
+  <button data-t="seg" title="تحديد ذكي بنقاط (A)">نقاط ذكية (A)</button>
+  <button data-t="erase" title="ممحاة عادية (E)">ممحاة (E)</button>
+  <button data-t="restore" title="استعادة الأصل (R)">استعادة (R)</button>
+  <button data-t="inpaint" title="ممحاة سحرية للرقع">فرشاة سحرية</button>
+</div>
+
+<!-- Photoshop Selection Options Dock -->
+<div id="edSelDock" class="sel-dock" style="display:none">
+  <div class="sel-row">
+    <span class="sel-lbl">النمط:</span>
+    <div class="sel-modes" id="edSelModes">
+      <button type="button" class="sm on" data-mode="new" title="تحديد جديد">جديد</button>
+      <button type="button" class="sm" data-mode="add" title="إضافة للتحديد الحالي (Shift)">+ إضافة</button>
+      <button type="button" class="sm" data-mode="subtract" title="طرح من التحديد (Alt)">- طرح</button>
+      <button type="button" class="sm" data-mode="intersect" title="تقاطع التحديدين (Shift+Alt)">∩ تقاطع</button>
+    </div>
+  </div>
+  <div id="edWandOpts" class="wand-opts" style="display:none">
+    <div class="two">
+      <div>
+        <label>التفاوت اللوني (<span id="edWandTolVal">32</span>)</label>
+        <input type="range" id="edWandTol" min="0" max="100" value="32">
+      </div>
+      <div>
+        <label class="ck" style="margin-top:22px"><input type="checkbox" id="edWandContig" checked>متصل (Contiguous)</label>
+      </div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:6px;align-items:flex-end">
+    <div>
+      <label>تنعيم الحواف (<span id="edFeatherVal">0</span>px)</label>
+      <input type="range" id="edFeather" min="0" max="20" value="0">
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="edInvertSel" class="sm" title="عكس التحديد (Ctrl+Shift+I)">عكس</button>
+      <button type="button" id="edDeselect" class="sm" title="إلغاء التحديد (Ctrl+D)">إلغاء</button>
+    </div>
+  </div>
+  <div class="sel-refine-row" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--bd);display:flex;gap:4px;flex-wrap:wrap">
+    <button type="button" id="btnSelExpand" class="sm" title="توسيع التحديد (+2px)">+ توسيع (+2px)</button>
+    <button type="button" id="btnSelContract" class="sm" title="تقليص التحديد (-2px)">− تقليص (-2px)</button>
+    <button type="button" id="btnSelSmooth" class="sm" title="تنعيم حواف التحديد (Smooth)">تنعيم</button>
+    <button type="button" id="btnSelFillHoles" class="sm" title="تعبئة الفراغات الداخلية في التحديد (Fill Holes)">تعبئة الفراغات</button>
+  </div>
+</div>
+
+<label>حجم الفرشاة ( [ و ] )</label><input type="range" id="edBrush" min="10" max="300" value="60">
+<label class="ck"><input type="checkbox" id="edLock" checked>قفل النسبة من الزوايا (Shift يعكسه، Alt من المركز)</label>
+<div class="btnrow" style="margin-top:10px">
+  <button id="edAddText" class="sm">+ نص</button>
+  <button id="edAddArrow" class="sm">+ سهم</button>
+  <button id="edAddCallout" class="sm">+ شارة</button>
+</div>
+</details>
+
+<details class="grp" open><summary>الذكاء الاصطناعي وإزالة الخلفية</summary>
+<div class="two">
+  <div>
+    <label>نموذج إزالة الخلفية</label>
+    <select id="edBgModel">
+      <option value="briaai/RMBG-1.4">RMBG-1.4 (ألعاب ومجسمات)</option>
+      <option value="Xenova/modnet">MODNet (أشخاص ووجوه)</option>
+      <option value="Xenova/birefnet-general">BiRefNet (فائق الدقة للأطراف والشعر)</option>
+    </select>
+  </div>
+  <div>
+    <label>نمط العزل</label>
+    <select id="edBgMode">
+      <option value="cutout" selected>عزل لطبقة جديدة</option>
+      <option value="replace">استبدال الطبقة الحالية</option>
+    </select>
+  </div>
+</div>
+<button id="edRmBg" class="wide" style="margin-top:6px">إزالة الخلفية بالذكاء الاصطناعي (مع تنظيف الحواف)</button>
+
+<div class="chroma-dock" style="margin-top:10px;padding:8px;background:var(--surface-2);border-radius:6px;border:1px solid var(--bd)">
+  <div style="font-weight:700;font-size:12px;margin-bottom:6px;color:var(--tx-bright);display:flex;align-items:center;gap:6px">
+    <span>⚡ إزالة الكروما الفورية (0ms Instant Chroma):</span>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <select id="edChromaMode" class="sm" style="flex:1">
+      <option value="green">🟢 خضراء (Green Screen)</option>
+      <option value="white">⚪ بيضاء (White Studio)</option>
+      <option value="black">⚫ سوداء (Black)</option>
+      <option value="custom">🎨 مخصص (Custom Hex)</option>
+    </select>
+    <input type="color" id="edChromaColor" value="#00ff00" class="sm" style="display:none;width:34px;height:28px;padding:1px">
+    <button type="button" id="btnRunChroma" class="sm pri" style="white-space:nowrap">إزالة الكروما ⚡</button>
+  </div>
+</div>
+
+<button id="btnAutoHero" class="wide pri" style="margin-top:10px;background:linear-gradient(135deg, #7c6fff, #2ee59d);color:#fff;font-weight:700;font-size:13px;padding:9px 12px">👑 تحديد البطل / الشخصية الرئيسية تلقائياً</button>
+
+<div class="gamer-fx-dock" style="margin-top:10px;padding:8px;background:var(--surface-2);border-radius:6px;border:1px solid var(--bd)">
+  <div style="font-weight:700;font-size:12px;margin-bottom:6px;color:var(--tx-bright)">🎮 مؤثرات مصغرات الألعاب (Thumbnail Gamer FX):</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+    <button type="button" id="btnFxCutHero" class="sm" title="عزل البطل لطبقة جديدة مع الحفاظ على الخلفية">✂️ عزل لطبقة</button>
+    <button type="button" id="btnFxBokehBlur" class="sm" title="تغبيش سينمائي لخلفية البطل">🌫️ تغبيش الخلفية</button>
+    <button type="button" id="btnFxNeonGlow" class="sm" title="ستيكر وتوهج نيون حول البطل">⚡ ستيكر وتوهج</button>
+    <button type="button" id="btnFxSpotlight" class="sm" title="إبراز إضاءة البطل وتعتيم الخلفية">✨ إبراز البطل</button>
+  </div>
+</div>
+
+<button id="edEnhance" class="wide" style="margin-top:8px">تحسين ذكي للصورة ✨</button>
+<label style="margin-top:10px">مستوى التحديد الذكي</label>
+<select id="edGranularity">
+  <option value="whole" selected>مجسم / شخص كامل (شامل الملابس والرسمات)</option>
+  <option value="auto">تلقائي (حسب الثقة الأعلى)</option>
+  <option value="part">جزء محدد (Part)</option>
+  <option value="subpart">تفاصيل دقيقة (رسمة / شعار)</option>
+</select>
+<button id="edDetect" class="wide" style="margin-top:8px;border-color:var(--cyan);color:var(--cyan)">🔍 كشف الأشخاص والمجسمات تلقائياً</button>
+<div id="edDetectBox" class="detect-box" style="display:none">
+  <div class="detect-head">
+    <span>العناصر المكتشفة (<span id="edDetectCount">0</span>):</span>
+    <button id="edClearDetect" class="sm">إلغاء</button>
+  </div>
+  <div id="edDetectList" class="detect-chips"></div>
+</div>
+<small class="hint">للمجسمات: اختر "تحديد ذكي" وانقر على المجسم، أو انقر على أي عنصر مكتشف أعلاه. Shift أو الزر الأيمن لاستبعاد منطقة.</small>
+<div class="btnrow">
+  <button id="edKeep">إبقاء المحدد</button>
+  <button id="edCut">قص لطبقة</button>
+  <button id="edDel">حذف المحدد</button>
+</div>
+<div class="btnrow" style="margin-top:6px">
+  <button id="edMagicErase" class="wide">ممحاة سحرية للهدف 🪄</button>
+</div>
+<button id="edClr" class="wide">مسح نقاط التحديد</button>
+</details>
+
+<details class="grp" open><summary>الطبقة المحددة والتأثيرات</summary>
+<label>الشفافية</label><input type="range" id="edOp" min="0" max="1" step="0.01" value="1">
+<label>المزج</label><select id="edBl"><option value="source-over">عادي</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="soft-light">Soft light</option></select>
+<label>الدوران (درجة)</label><input type="number" id="edRot" value="0" step="1">
+
+<div class="two">
+  <div><label>السطوع</label><input type="range" id="edBright" min="50" max="150" value="100"></div>
+  <div><label>التباين</label><input type="range" id="edContrast" min="50" max="150" value="100"></div>
+</div>
+<div class="two">
+  <div><label>التشبع</label><input type="range" id="edSat" min="0" max="200" value="100"></div>
+  <div><label>الضبابية (Blur)</label><input type="range" id="edBlur" min="0" max="30" value="0"></div>
+</div>
+
+<label>إطار ملصق (Sticker Outline)</label>
+<div class="two">
+  <div><label>السماكة</label><input type="range" id="edStrokeW" min="0" max="30" value="0"></div>
+  <div><label>اللون</label><input type="color" id="edStrokeC" value="#ffffff"></div>
+</div>
+
+<div class="two">
+  <div><label>ظل (Drop Shadow)</label><input type="range" id="edShadowB" min="0" max="40" value="0"></div>
+  <div><label>لون الظل</label><input type="color" id="edShadowC" value="#000000"></div>
+</div>
+
+<div class="cks">
+  <label class="ck"><input type="checkbox" id="edInvert">عكس الألوان</label>
+  <label class="ck"><input type="checkbox" id="edGrayscale">أبيض وأسود</label>
+  <label class="ck"><input type="checkbox" id="edSepia">سيبيا</label>
+</div>
+
+<div class="btnrow" style="margin-top:12px"><button id="edUp">↑ للأعلى</button><button id="edDown">↓ للأسفل</button><button id="edFlip">⇆ قلب</button></div>
+<div class="btnrow"><button id="edDup">تكرار</button><button id="edRm">حذف</button></div>
+</details>
+</aside>
+
+<div class="edmain card">
+<div class="edbar">
+  <button id="edAdd">+ إضافة صورة</button>
+  <input type="file" id="edFile" accept="image/*" multiple hidden>
+  <button id="edUndo">↶ تراجع</button>
+  <button id="edRedo">↷ إعادة</button>
+  <div class="zoom-controls">
+    <button id="edZOut" class="sm">−</button>
+    <span id="edZVal" class="z-badge">ملاءمة</span>
+    <button id="edZIn" class="sm">+</button>
+    <button id="edZFit" class="sm">ملاءمة</button>
+    <button id="edZ100" class="sm">1:1</button>
+  </div>
+  <button id="edExp">حفظ PNG</button>
+  <label class="ck"><input type="checkbox" id="edTrim">قص الشفافية عند الإرسال</label>
+  <button id="edSend" class="pri">أرسل إلى القالب ➜</button>
+</div>
+<canvas id="edcv" width="1080" height="1350"></canvas>
+<div id="edStatus"></div>
+</div>
+<aside class="card edlayers"><b>الطبقات</b><div id="edList"></div></aside>
+</section>
+
+<!-- Shortcuts Modal Dialog -->
+<dialog id="dlgHelp" class="modal-dialog">
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>اختصارات لوحة المفاتيح</b>
+      <button id="closeHelp" class="sm">✕</button>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-col">
+        <h4>عام وتصدير</h4>
+        <ul>
+          <li><kbd>?</kbd> فتح هذه النافذة</li>
+          <li><kbd>Ctrl</kbd> + <kbd>C</kbd> نسخ الصورة للحافظة</li>
+          <li><kbd>Ctrl</kbd> + <kbd>S</kbd> تصدير فوري</li>
+          <li><kbd>Ctrl</kbd> + <kbd>P</kbd> فتح مركز النشر السريع (Social Hub)</li>
+          <li><kbd>Ctrl</kbd> + عجلة الفأرة تكبير / تصغير المعاينة</li>
+        </ul>
+      </div>
+      <div class="modal-col">
+        <h4>التايملاين (فيديو)</h4>
+        <ul>
+          <li><kbd>Space</kbd> تشغيل / إيقاف</li>
+          <li><kbd>→</kbd> / <kbd>←</kbd> خطوة 0.1 ثانية</li>
+          <li><kbd>,</kbd> / <kbd>.</kbd> خطوة إطار واحد (30fps)</li>
+          <li><kbd>Shift</kbd> + <kbd>→</kbd> / <kbd>←</kbd> خطوة ثانية كاملة</li>
+          <li><kbd>S</kbd> تقسيم النص عند المؤشر</li>
+          <li><kbd>Delete</kbd> حذف المقطع المحدد</li>
+        </ul>
+      </div>
+      <div class="modal-col">
+        <h4>محرر الصور والتحديد (Photoshop)</h4>
+        <ul>
+          <li><kbd>V</kbd> أداة التحريك والتحويل</li>
+          <li><kbd>M</kbd> تحديد مستطيل (Marquee)</li>
+          <li><kbd>L</kbd> حبل التحديد الحر (Lasso)</li>
+          <li><kbd>W</kbd> العصا السحرية (Magic Wand)</li>
+          <li><kbd>B</kbd> تحديد ذكي بسحب مربع</li>
+          <li><kbd>A</kbd> تحديد ذكي بنقاط</li>
+          <li><kbd>Ctrl</kbd> + <kbd>D</kbd> إلغاء التحديد</li>
+          <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> عكس التحديد</li>
+          <li><kbd>Shift</kbd> (استمرار) إضافة للتحديد</li>
+          <li><kbd>Alt</kbd> (استمرار) طرح من التحديد</li>
+          <li><kbd>E</kbd> / <kbd>R</kbd> ممحاة / استعادة</li>
+          <li><kbd>Space</kbd> + سحب لتحريك مساحة العمل</li>
+          <li><kbd>[</kbd> و <kbd>]</kbd> تصغير / تكبير الفرشاة</li>
+          <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> تراجع / إعادة</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- AI Journalist Studio Modal Dialog -->
+<dialog id="dlgAiAgent" class="modal-dialog dlg-ai-agent">
+  <div class="modal-box ai-modal-box">
+    <div class="modal-head">
+      <div class="ai-head-titles">
+        <b>🤖 صحفي أخبار الألعاب الذكي</b>
+        <span class="ai-head-sub">تحليل الصور وصياغة عواجل بـ 6 لغات بنقرة واحدة</span>
+      </div>
+      <button id="closeAiAgent" class="sm" type="button" title="إغلاق">✕</button>
+    </div>
+
+    <div class="ai-modal-body">
+      <!-- Section 1: Provider & Settings -->
+      <details class="ai-section ai-cfg-section" id="aiConfigDetails">
+        <summary class="ai-sec-title">
+          <span>⚙️ مزود الذكاء الاصطناعي والإعدادات</span>
+          <span class="ai-tag-chip">API Config</span>
+        </summary>
+        <div class="ai-cfg-content">
+          <div class="ai-field-group">
+            <label for="aiProvider">مزود الذكاء الاصطناعي (AI Provider):</label>
+            <select id="aiProvider" class="wide">
+              <option value="gemini">Google Gemini (موصى به - فائق السرعة)</option>
+              <option value="openrouter">OpenRouter (نماذج متعددة)</option>
+            </select>
+          </div>
+
+          <!-- Gemini Fields -->
+          <div id="aiGeminiRow" class="ai-field-group">
+            <label for="aiGeminiKey">مفتاح Google Gemini API:</label>
+            <div class="ai-input-with-action">
+              <input type="password" id="aiGeminiKey" placeholder="أدخل مفتاح Gemini (AIzaSy...)" autocomplete="off">
+              <button type="button" id="btnToggleGeminiKey" class="sm" title="إظهار / إخفاء المفتاح">👁️</button>
+            </div>
+
+            <!-- Gemini Model Selector -->
+            <div id="aiGeminiModelRow" class="ai-field-subgroup" style="margin-top:8px">
+              <div class="ai-model-header-row">
+                <label for="aiGeminiModel">نموذج Google Gemini (Vision & Multimodal):</label>
+                <span class="ai-pill-tag free-tag">Google AI Studio</span>
+              </div>
+              <select id="aiGeminiModel" class="wide">
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (افتراضي - فائق السرعة والاستنتاج ⚡)</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro (الأقوى في التحليل العميق والتفكير 🧠)</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash (مستقر وعالي الكفاءة للوسائط والصور 👁️)</option>
+                <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite (خفيف جداً وأدنى تأخير)</option>
+                <option value="gemini-2.0-flash-thinking-exp-01-21">Gemini 2.0 Flash Thinking (استنتاج تتابعي تجريبي 🔬)</option>
+                <option value="gemini-2.0-pro-exp-02-05">Gemini 2.0 Pro Exp (الرائد فائق الدقة التجريبي 🚀)</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro (سياق 2M لتحليل الصور العملاقة 🖼️)</option>
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash (كلاسيكي موثوق)</option>
+                <option value="gemini-1.5-flash-8b">Gemini 1.5 Flash-8B (فائق الخفة والسرعة)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OpenRouter Fields -->
+          <div id="aiOpenRouterRow" class="ai-field-group" style="display:none">
+            <label for="aiOpenRouterKey">مفتاح OpenRouter API:</label>
+            <div class="ai-input-with-action">
+              <input type="password" id="aiOpenRouterKey" placeholder="أدخل مفتاح OpenRouter (sk-or-v1-...)" autocomplete="off">
+              <button type="button" id="btnToggleOpenRouterKey" class="sm" title="إظهار / إخفاء المفتاح">👁️</button>
+            </div>
+          </div>
+
+          <div id="aiOpenRouterModelRow" class="ai-field-group" style="display:none">
+            <div class="ai-model-header-row">
+              <label for="aiOpenRouterModel">نماذج OpenRouter المجانية (100% Free):</label>
+              <span id="aiModelCountBadge" class="ai-model-count">30+ نموذج متاح</span>
+            </div>
+            <div class="ai-model-explorer-bar">
+              <div class="ai-model-search-wrap">
+                <input type="search" id="aiModelSearch" class="sm" placeholder="🔍 بحث في النماذج (Gemini, Llama, Qwen, DeepSeek, Nemotron...)">
+                <button type="button" id="btnRefreshOpenRouterModels" class="sm" title="تحديث قائمة النماذج المجانية المباشرة">🔄 تحديث</button>
+              </div>
+              <div id="aiModelFilterPills" class="ai-filter-pills">
+                <button type="button" class="ai-filter-pill on" data-filter="all">الكل</button>
+                <button type="button" class="ai-filter-pill" data-filter="vision">👁️ رؤية وصور</button>
+                <button type="button" class="ai-filter-pill" data-filter="text">💬 نصوص وتفكير</button>
+              </div>
+            </div>
+            <select id="aiOpenRouterModel" class="wide">
+              <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash Exp [مجاني 100% • رؤية 👁️]</option>
+              <option value="qwen/qwen-2.5-vl-72b-instruct:free">Qwen 2.5 VL 72B [مجاني 100% • رؤية 👁️]</option>
+              <option value="meta-llama/llama-3.2-11b-vision-instruct:free">Llama 3.2 11B Vision [مجاني 100% • رؤية 👁️]</option>
+              <option value="meta-llama/llama-3.2-90b-vision-instruct:free">Llama 3.2 90B Vision [مجاني 100% • رؤية 👁️]</option>
+              <option value="google/gemma-4-31b-it:free">Gemma 4 31B [مجاني 100% • رؤية 👁️]</option>
+              <option value="google/gemma-4-26b-a4b-it:free">Gemma 4 26B [مجاني 100% • رؤية 👁️]</option>
+              <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free">NVIDIA Nemotron 3 Nano Omni [مجاني 100% • رؤية+تفكير 🧠]</option>
+              <option value="mistralai/mistral-small-24b-instruct-2501:free">Mistral Small 24B [مجاني 100% • رؤية 👁️]</option>
+              <option value="google/gemini-2.0-pro-exp-02-05:free">Gemini 2.0 Pro Exp [مجاني 100% • رؤية 👁️]</option>
+              <option value="dots-studio/dots-3-note-preview:free">Dots Studio Dots3 [مجاني 100% • رؤية 👁️]</option>
+              <option value="thinkingmachines/inkling:free">Thinking Machines Inkling [مجاني 100% • رؤية 👁️]</option>
+              <option value="deepseek/deepseek-r1:free">DeepSeek R1 [مجاني 100% • استنتاج 🧠]</option>
+              <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B [مجاني 100% • نصي]</option>
+              <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B [مجاني 100% • نصي]</option>
+              <option value="deepseek/deepseek-chat:free">DeepSeek V3 [مجاني 100% • دردشة]</option>
+              <option value="openrouter/free">OpenRouter Free [توجيه ذكي]</option>
+            </select>
+            <div id="aiModelBadgeInfo" class="ai-model-badge-info">
+              <span class="ai-pill-tag free-tag">100% مجاني بدون رصيد</span>
+              <span class="ai-pill-tag vision-tag">يدعم تحليل الصور والألعاب</span>
+            </div>
+
+            <!-- Custom Model Input Option -->
+            <div class="ai-custom-model-box" style="margin-top:6px;">
+              <label class="ai-custom-model-label">
+                <input type="checkbox" id="aiCustomModelToggle">
+                <span style="font-size:11.5px;color:var(--mu);cursor:pointer">أو اكتب اسم أي نموذج مخصص (Custom Model ID)</span>
+              </label>
+              <div id="aiCustomModelWrap" style="display:none;margin-top:4px">
+                <input type="text" id="aiCustomModelInput" class="wide sm" placeholder="مثال: anthropic/claude-3.5-sonnet أو openai/gpt-4o أو deepseek/deepseek-v3">
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-cfg-actions">
+            <button id="btnSaveAiConfig" class="sm pri" type="button">💾 حفظ الإعدادات</button>
+            <span class="ai-cfg-hint">يتم حفظ المفاتيح محلياً في متصفحك بأمان.</span>
+          </div>
+        </div>
+      </details>
+
+      <!-- Section 2: Copilot Prompt & Vision Input -->
+      <section class="ai-section">
+        <div class="ai-sec-title">
+          <span>🤖 أمر مساعد الاستوديو (Copilot Prompt) & الصورة</span>
+          <span class="ai-sec-hint">تحكم ذكي بالاستوديو وصياغة احترافية</span>
+        </div>
+
+        <!-- Copilot Prompt & Natural Language Studio Instruction -->
+        <div class="ai-copilot-prompt-wrap">
+          <div class="ai-sec-subhead">
+            <label for="aiCopilotPrompt">💬 توجيه المساعد الذكي وأوامر الاستوديو (اختياري):</label>
+            <span class="ai-sec-hint">يمكنك توجيهه لتغيير المقاس، اللغة، الثيم، أو كتابة خبر عن موضوع معين</span>
+          </div>
+          <textarea id="aiCopilotPrompt" rows="2" placeholder="مثال: اضبط الاستوديو على مقاس 9:16 ريلز بلغة إنجليزية وثيم سايبربانك واكتب خبر عن لعبة GTA 6..."></textarea>
+          <div id="aiQuickChips" class="ai-quick-chips">
+            <button type="button" class="ai-chip-btn" data-prompt="اضبط الاستوديو على مقاس 9:16 ريلز بلغة إنجليزية وثيم سايبربانك نيون">📱 ريلز 9:16 + إنجليزي</button>
+            <button type="button" class="ai-chip-btn" data-prompt="اضبط الاستوديو على مقاس 4:5 فيد بوست بلغة عربية وثيم أحمر ناري">🎮 فيد 4:5 + عربي</button>
+            <button type="button" class="ai-chip-btn" data-prompt="حسن ألوان الصورة واكشف الأشخاص والمجسمات وضع ثيم لوني جذاب">🪄 تحسين واكتشاف عناصر</button>
+            <button type="button" class="ai-chip-btn" data-prompt="اصنع خبراً عاجلاً وحماسياً عن تسريب ضخم للعبة">🚨 خبر عاجل حماسي</button>
+          </div>
+        </div>
+
+        <div class="ai-sec-title" style="margin-top:14px">
+          <span>📸 صورة الخبر المراد تحليله (اختياري)</span>
+          <span class="ai-sec-hint">لقطة شاشة، ملصق، أو تسريب لعبة</span>
+        </div>
+
+        <div id="aiDropzone" class="ai-dropzone">
+          <input type="file" id="aiFile" accept="image/*" hidden>
+          <div id="aiDropPrompt" class="ai-drop-prompt">
+            <div class="ai-drop-icon">🖼️</div>
+            <div class="ai-drop-text">اسحب وأفلت لقطة اللعبة هنا، أو <b>انقر للاختيار</b></div>
+            <div class="ai-drop-sub">يدعم لصق الصور مباشرة بالضغط على <kbd>Ctrl</kbd> + <kbd>V</kbd> (يمكنك أيضاً إرسال الأمر بدون صورة)</div>
+          </div>
+          <div id="aiThumbWrap" class="ai-thumb-wrap" style="display:none">
+            <img id="aiThumb" alt="معاينة صورة الخبر" class="ai-thumb">
+            <button id="btnRemoveAiThumb" class="sm" type="button" title="تغيير الصورة">✕ تغيير الصورة</button>
+          </div>
+        </div>
+
+        <div class="ai-run-row">
+          <button id="btnRunAi" class="wide pri ai-run-btn" type="button">
+            <span>تنفيذ أمر المساعد وصياغة الخبر 🚀</span>
+          </button>
+          <div id="aiStatus" class="ai-status">جاهز لتنفيذ الأوامر وتحليل الخبر</div>
+        </div>
+      </section>
+
+      <!-- Section 3: Results, Actions & 1-Click Apply (Hidden initially) -->
+      <section id="aiResults" class="ai-section ai-results-section" style="display:none">
+        <div class="ai-sec-title">
+          <span>🎯 نتائج الصياغة وإجراءات الاستوديو المقترحة</span>
+          <span class="ai-tag-chip success">تم التحليل بنجاح</span>
+        </div>
+
+        <!-- Proposed Studio Actions Tray -->
+        <div id="aiActionsContainer" class="ai-actions-container" style="display:none">
+          <div class="ai-actions-head">
+            <div class="ai-actions-title">
+              <span>⚡ إجراءات الاستوديو المقترحة (Studio Actions):</span>
+              <span id="aiActionsCount" class="ai-actions-badge">0 إجراءات</span>
+            </div>
+            <div class="ai-actions-options">
+              <label class="ai-auto-exec-label">
+                <input type="checkbox" id="aiAutoExecToggle">
+                <span>تطبيق فوري تلقائي</span>
+              </label>
+              <button type="button" id="btnExecuteAllActions" class="sm pri">تنفيذ كافة الإجراءات ✨</button>
+            </div>
+          </div>
+          <div id="aiActionsList" class="ai-actions-list">
+            <!-- Dynamic action cards will be injected here -->
+          </div>
+        </div>
+
+        <div class="ai-meta-bar">
+          <div class="ai-meta-item">
+            <span class="ai-meta-label">اللعبة المكتشفة:</span>
+            <span id="aiGameName" class="ai-badge-game">Game Title</span>
+          </div>
+          <div class="ai-meta-item">
+            <span class="ai-meta-label">التصنيف:</span>
+            <span id="aiCategoryBadge" class="ai-badge-cat">BREAKING</span>
+          </div>
+          <div class="ai-accent-group">
+            <span class="ai-meta-label">لون الخبر المقترح:</span>
+            <span id="aiAccentChip" class="ai-accent-chip" style="background:#7c6fff" title="#7c6fff"></span>
+            <span id="aiAccentHex" class="ai-accent-hex">#7c6fff</span>
+            <button id="btnApplyAccent" class="sm" type="button">تطبيق لون الخبر</button>
+          </div>
+        </div>
+
+        <div class="ai-caption-container">
+          <div class="ai-caption-head">
+            <label for="aiSocialCaption">📱 نص التغريدة والبوست (Social Media Caption):</label>
+            <button id="btnCopyCaption" class="sm" type="button">📋 نسخ النص</button>
+          </div>
+          <textarea id="aiSocialCaption" rows="2" readonly></textarea>
+        </div>
+
+        <div class="ai-lang-section">
+          <label class="ai-field-label">اختر لغة المعاينة والتطبيق (6 لغات عالمية):</label>
+          <div id="aiLangTabs" class="ai-lang-tabs">
+            <button class="ai-lang-tab on" data-lang="ar" type="button">🇸🇦 العربية</button>
+            <button class="ai-lang-tab" data-lang="en" type="button">🇺🇸 English</button>
+            <button class="ai-lang-tab" data-lang="pt-br" type="button">🇧🇷 Português</button>
+            <button class="ai-lang-tab" data-lang="es" type="button">🇪🇸 Español</button>
+            <button class="ai-lang-tab" data-lang="hi" type="button">🇮🇳 हिन्दी</button>
+            <button class="ai-lang-tab" data-lang="zh" type="button">🇨🇳 中文</button>
+          </div>
+        </div>
+
+        <div id="aiPrevCard" class="ai-prev-card">
+          <div class="ai-prev-item">
+            <span class="ai-prev-label">العنوان الرئيسي (Headline):</span>
+            <div id="aiPrevHeadline" class="ai-prev-headline"></div>
+          </div>
+          <div class="ai-prev-item">
+            <span class="ai-prev-label">تفاصيل وسطور الخبر (Details):</span>
+            <div id="aiPrevDetail" class="ai-prev-detail"></div>
+          </div>
+        </div>
+
+        <button id="btnApplyAiToCanvas" class="wide pri ai-apply-btn" type="button">
+          تطبيق هذه اللغة على الاستوديو فوراً ✨
+        </button>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- Social Media Publishing Hub Dialog -->
+<dialog id="dlgPublish" class="modal-dialog dlg-publish">
+  <div class="modal-box pub-modal-box">
+    <div class="modal-head">
+      <div class="pub-head-titles">
+        <b>🚀 مركز النشر السريع (Social Media Hub)</b>
+        <span class="pub-head-sub">نشر وتوزيع بوستات الألعاب على السوشيال ميديا وWebhooks بنقرة واحدة</span>
+      </div>
+      <button id="closePublish" class="sm" type="button" title="إغلاق">✕</button>
+    </div>
+
+    <div class="pub-modal-body">
+      <!-- Post Overview Bar -->
+      <div class="pub-overview-bar">
+        <div class="pub-overview-item">
+          <span class="pub-meta-label">العنوان الحالي:</span>
+          <b id="pubPostHeadline" class="pub-headline-text">عنوان الخبر</b>
+        </div>
+        <div class="pub-overview-item">
+          <span class="pub-meta-label">اللغة النشطة:</span>
+          <span id="pubPostLang" class="ai-tag-chip">🇸🇦 العربية</span>
+        </div>
+      </div>
+
+      <!-- 1. Platform Selector Navigation Pills -->
+      <nav id="pubPlatformNav" class="pub-platform-nav" aria-label="منصات النشر">
+        <button type="button" class="pub-nav-tab on" data-tab="all">⚡ النشر السريع (الكل)</button>
+        <button type="button" class="pub-nav-tab" data-tab="x">𝕏 منصة X (تويتر)</button>
+        <button type="button" class="pub-nav-tab" data-tab="instagram">📷 إنستغرام (Instagram)</button>
+        <button type="button" class="pub-nav-tab" data-tab="facebook">👤 فيسبوك (Facebook)</button>
+        <button type="button" class="pub-nav-tab" data-tab="preview">👁️ معاينة شكل المنشور (Live Preview)</button>
+      </nav>
+
+      <!-- 2. Caption Format Presets Bar -->
+      <div class="pub-presets-wrap">
+        <span class="pub-presets-lbl">قوالب الصياغة الفورية:</span>
+        <div id="pubCaptionPresetsBar" class="pub-presets-bar">
+          <button type="button" id="btnFmtTwitter" class="sm chip-fmt">🎯 صياغة لـ 𝕏 (&lt;280 حرف)</button>
+          <button type="button" id="btnFmtInstagram" class="sm chip-fmt">📷 صياغة لـ إنستغرام (نقاط وهاشتاجات)</button>
+          <button type="button" id="btnFmtFacebook" class="sm chip-fmt">👤 صياغة لـ فيسبوك (تفصيلي وسؤال)</button>
+          <button type="button" id="btnFmtGeneral" class="sm chip-fmt">🌐 صياغة متوازنة</button>
+        </div>
+      </div>
+
+      <!-- Caption Editor & Character Counter -->
+      <div class="pub-caption-section">
+        <div class="pub-caption-head">
+          <label for="pubCaptionText">📱 نص المنشور والهاشتاجات (Social Caption):</label>
+          <div class="pub-caption-meta">
+            <span id="pubCharCounter" class="pub-char-counter">0 / 280 حرف</span>
+            <button id="btnSyncPubCaption" class="sm" type="button" title="إعادة توليد النص من الكانفاس">🔄 مزامنة من الكانفاس</button>
+            <button id="btnCopyPubCaption" class="sm" type="button">📋 نسخ النص</button>
+          </div>
+        </div>
+        <textarea id="pubCaptionText" rows="3" placeholder="اكتب نص البوست أو سيتم استيراده تلقائياً..."></textarea>
+      </div>
+
+      <!-- 3. Gaming Hashtags Bank -->
+      <div id="pubHashtagsBank" class="pub-hashtags-bank">
+        <div class="pub-bank-head">
+          <span class="pub-bank-title">🏷️ بنك الهاشتاجات الذكي (انقر للإضافة / الحذف):</span>
+          <span class="pub-bank-sub">يتم تلوين الهاشتاج المفعل تلقائياً</span>
+        </div>
+        <div class="pub-bank-groups">
+          <div class="pub-tag-group">
+            <span class="pub-group-lbl">🔥 تريند:</span>
+            <div class="pub-chips-row">
+              <button type="button" class="hashtag-chip" data-tag="#GTA6">#GTA6</button>
+              <button type="button" class="hashtag-chip" data-tag="#تسريبات">#تسريبات</button>
+              <button type="button" class="hashtag-chip" data-tag="#GamingNews">#GamingNews</button>
+            </div>
+          </div>
+          <div class="pub-tag-group">
+            <span class="pub-group-lbl">🎮 عام:</span>
+            <div class="pub-chips-row">
+              <button type="button" class="hashtag-chip" data-tag="#ألعاب">#ألعاب</button>
+              <button type="button" class="hashtag-chip" data-tag="#Gaming">#Gaming</button>
+              <button type="button" class="hashtag-chip" data-tag="#اخبار_الالعاب">#اخبار_الالعاب</button>
+              <button type="button" class="hashtag-chip" data-tag="#العاب_فيديو">#العاب_فيديو</button>
+              <button type="button" class="hashtag-chip" data-tag="#HoodMedia">#HoodMedia</button>
+            </div>
+          </div>
+          <div class="pub-tag-group">
+            <span class="pub-group-lbl">🕹️ بلايستيشن:</span>
+            <div class="pub-chips-row">
+              <button type="button" class="hashtag-chip" data-tag="#PS5">#PS5</button>
+              <button type="button" class="hashtag-chip" data-tag="#PlayStation">#PlayStation</button>
+              <button type="button" class="hashtag-chip" data-tag="#بلايستيشن">#بلايستيشن</button>
+            </div>
+          </div>
+          <div class="pub-tag-group">
+            <span class="pub-group-lbl">🟢 اكسبوكس:</span>
+            <div class="pub-chips-row">
+              <button type="button" class="hashtag-chip" data-tag="#Xbox">#Xbox</button>
+              <button type="button" class="hashtag-chip" data-tag="#GamePass">#GamePass</button>
+              <button type="button" class="hashtag-chip" data-tag="#اكسبوكس">#اكسبوكس</button>
+            </div>
+          </div>
+          <div class="pub-tag-group">
+            <span class="pub-group-lbl">💻 بي سي:</span>
+            <div class="pub-chips-row">
+              <button type="button" class="hashtag-chip" data-tag="#Steam">#Steam</button>
+              <button type="button" class="hashtag-chip" data-tag="#PCGaming">#PCGaming</button>
+              <button type="button" class="hashtag-chip" data-tag="#بي_سي">#بي_سي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Dedicated Platform Action Cards Grid -->
+      <div id="pubChannelsContainer" class="pub-section">
+        <div class="pub-sec-title">
+          <span>⚡ قنوات النشر والتوزيع المباشر</span>
+          <span class="ai-sec-hint">تجهيز الصورة، نسخ الحافظة، وفتح المنصة بضغطة زر واحدة</span>
+        </div>
+        <div class="pub-channels-grid">
+          <!-- 𝕏 / Twitter Card -->
+          <div class="pub-channel-card pub-card-x" data-channel="x">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon pub-icon-x">𝕏</div>
+              <div class="pub-channel-info">
+                <b>منصة 𝕏 (تويتر)</b>
+                <small>تغريدة جاهزة بالنص مع تنزيل الصورة</small>
+              </div>
+              <div class="pub-tw-meter-wrap">
+                <span id="pubTwLimitBadge" class="pub-limit-badge">0 / 280</span>
+                <div class="pub-meter-bar"><div id="pubTwMeterFill" class="pub-meter-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubTwitter" class="pri sm" type="button">🚀 نشر فوري على 𝕏</button>
+              <button id="btnCopyTwitterOnly" class="sm" type="button" title="نسخ نص التغريدة فقط">📋 نسخ التغريدة فقط</button>
+            </div>
+          </div>
+
+          <!-- Instagram Card -->
+          <div class="pub-channel-card pub-card-ig" data-channel="instagram">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon pub-icon-ig">📷</div>
+              <div class="pub-channel-info">
+                <b>إنستغرام (Instagram)</b>
+                <small>نسخ الكابشن وتنزيل بوست مربع/فيد</small>
+              </div>
+            </div>
+            <div class="pub-smart-hint">
+              <span>💡 يتم نسخ الكابشن والصورة للحافظة فوراً لتلصقها مباشرة بـ Ctrl+V</span>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubInstagram" class="pri sm" type="button">📷 نشر على إنستغرام ويب</button>
+              <button id="btnPubMetaSuite" class="sm btn-meta-suite" type="button" title="فتح Meta Business Suite">🏢 ناشر Meta Business Suite (فيس + انستا)</button>
+            </div>
+          </div>
+
+          <!-- Facebook Card -->
+          <div class="pub-channel-card pub-card-fb" data-channel="facebook">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon pub-icon-fb">👤</div>
+              <div class="pub-channel-info">
+                <b>فيسبوك (Facebook)</b>
+                <small>نشر على الصفحة أو الحساب الشخصي</small>
+              </div>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubFacebook" class="pri sm" type="button">👤 نشر على فيسبوك</button>
+              <button id="btnPubMetaSuiteFb" class="sm btn-meta-suite" type="button" title="فتح ناشر الصفحات">🏢 ناشر Meta Business Suite للصفحات</button>
+            </div>
+          </div>
+
+          <!-- Native Device Share Card (Web Share API) -->
+          <div id="pubNativeShareCard" class="pub-channel-card pub-card-native" data-channel="native">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon pub-icon-native">📱</div>
+              <div class="pub-channel-info">
+                <b>مشاركة النظام المباشرة (Web Share)</b>
+                <small>ترسل الصورة والنص فوراً لتطبيق إنستغرام أو فيسبوك أو إكس المثبت بجهازك</small>
+              </div>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubNativeShare" class="pri sm" type="button">📲 مشاركة عبر تطبيقات الجهاز</button>
+            </div>
+          </div>
+
+          <!-- Secondary Channels: WhatsApp -->
+          <div class="pub-channel-card pub-card-wa" data-channel="whatsapp">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon">💬</div>
+              <div class="pub-channel-info">
+                <b>واتساب (WhatsApp)</b>
+                <small>إرسال للمجموعات وقنوات الألعاب</small>
+              </div>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubWhatsapp" class="sm" type="button">مشاركة واتساب</button>
+            </div>
+          </div>
+
+          <!-- Secondary Channels: Telegram -->
+          <div class="pub-channel-card pub-card-tg" data-channel="telegram">
+            <div class="pub-card-top">
+              <div class="pub-channel-icon">✈️</div>
+              <div class="pub-channel-info">
+                <b>تيليجرام (Telegram)</b>
+                <small>بث مباشر لقنوات أخبار الألعاب</small>
+              </div>
+            </div>
+            <div class="pub-card-actions">
+              <button id="btnPubTelegram" class="sm" type="button">مشاركة تيليجرام</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Interactive Live Feed Preview Card -->
+      <section id="pubPreviewCard" class="pub-preview-section" style="display:none">
+        <div class="pub-preview-head">
+          <div class="pub-preview-title">
+            <span>👁️ معاينة شكل المنشور الحي (Live Feed Preview)</span>
+            <span class="pub-preview-badge">محاكاة دقيقة للواجهات الداكنة</span>
+          </div>
+          <div id="pubMockupTabs" class="pub-mockup-tabs">
+            <button type="button" class="pub-mock-tab on" data-platform="x">𝕏 معاينة تويتر</button>
+            <button type="button" class="pub-mock-tab" data-platform="instagram">📷 معاينة إنستغرام</button>
+            <button type="button" class="pub-mock-tab" data-platform="facebook">👤 معاينة فيسبوك</button>
+          </div>
+        </div>
+
+        <!-- The Mockup Card Frame -->
+        <div id="pubMockupFrame" class="pub-mockup-card mode-x">
+          <!-- Mockup Header -->
+          <div class="mockup-header">
+            <div class="mockup-avatar-wrap">
+              <div id="pubMockupAvatar" class="mockup-avatar">H</div>
+              <span class="mockup-online-dot"></span>
+            </div>
+            <div class="mockup-meta">
+              <div class="mockup-meta-line1">
+                <span id="pubMockupAuthor" class="mockup-name">HOOD INSIDERZ</span>
+                <span class="mockup-verified-badge" title="موثق">✓</span>
+                <span id="pubMockupHandle" class="mockup-handle">@hood_insiderz</span>
+              </div>
+              <div class="mockup-meta-line2">
+                <span id="pubMockupTime" class="mockup-timestamp">الآن · 🌐</span>
+              </div>
+            </div>
+            <div class="mockup-more-dots">•••</div>
+          </div>
+
+          <!-- Mockup Caption Body -->
+          <div id="pubMockupBody" class="mockup-body">
+            <!-- Text with highlighted tags is dynamically rendered here -->
+          </div>
+
+          <!-- Mockup Media Preview -->
+          <div class="mockup-media-container">
+            <img id="pubPreviewImg" class="mockup-img" alt="معاينة صورة الخبر المنشورة">
+          </div>
+
+          <!-- Mockup Interactive Footer Actions -->
+          <div id="pubMockupActions" class="mockup-actions mockup-actions-x">
+            <div class="mockup-act-item" title="رد"><span class="act-icon">💬</span><span class="act-count">1.4K</span></div>
+            <div class="mockup-act-item" title="إعادة نشر"><span class="act-icon">🔁</span><span class="act-count">3.8K</span></div>
+            <div class="mockup-act-item act-like" title="إعجاب"><span class="act-icon">❤️</span><span class="act-count">24.6K</span></div>
+            <div class="mockup-act-item" title="مشاهدات"><span class="act-icon">📊</span><span class="act-count">185K</span></div>
+            <div class="mockup-act-item" title="مشاركة"><span class="act-icon">📤</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Automated Webhook Dispatch (Discord / n8n / Make) -->
+      <details class="pub-section pub-webhook-section" id="pubWebhookDetails">
+        <summary class="pub-sec-title">
+          <span>🤖 النشر التلقائي عبر الويب هوك (Discord / n8n / Make.com)</span>
+          <span class="ai-tag-chip">Automation Webhook</span>
+        </summary>
+        <div class="pub-webhook-box">
+          <div class="ai-field-group">
+            <label for="pubWebhookType">نوع الـ Webhook المستهدف:</label>
+            <select id="pubWebhookType" class="wide">
+              <option value="discord">قناة ديسكورد (Discord Webhook - Embed بطاقة أنيقة)</option>
+              <option value="generic">أتمتة عامة n8n / Make.com / Zapier (JSON Payload)</option>
+            </select>
+          </div>
+
+          <div class="ai-field-group">
+            <label for="pubWebhookUrl">رابط الويب هوك (Webhook URL):</label>
+            <input type="url" id="pubWebhookUrl" placeholder="https://discord.com/api/webhooks/... أو https://hook.eu1.make.com/..." autocomplete="off">
+          </div>
+
+          <div class="pub-webhook-actions">
+            <button id="btnSavePubWebhook" class="sm" type="button">💾 حفظ رابط الـ Webhook</button>
+            <button id="btnDispatchWebhook" class="pri" type="button">⚡ إرسال ونشر الآن عبر Webhook</button>
+          </div>
+          <div id="pubWebhookStatus" class="pub-webhook-status">جاهز للإرسال</div>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<!-- Template Video Chroma & Transparent Export Dialog -->
+<dialog id="dlgTemplateVideoExport" class="modal-dialog dlg-template-video">
+  <div class="modal-box tpl-video-modal-box">
+    <div class="modal-head">
+      <div class="tpl-head-titles">
+        <b>🎬 تصدير القالب كفيديو للبرامج الأخرى (Chroma Key & NLE Overlay)</b>
+        <span class="tpl-head-sub">تصدير العناوين المتحركة والكروت والترجمة والشعار كفيديو كروما خضراء أو شفاف، للتركيب في Premiere Pro و CapCut و DaVinci Resolve</span>
+      </div>
+      <button id="closeTemplateVideo" class="sm" type="button" title="إغلاق">✕</button>
+    </div>
+
+    <div class="tpl-modal-body">
+      <!-- Section 1: Overlay Mode Choice -->
+      <div class="tpl-mode-cards-grid">
+        <label class="tpl-mode-card mode-green">
+          <input type="radio" name="tplOverlayMode" value="green" checked>
+          <div class="tpl-card-content">
+            <div class="tpl-card-badge-row">
+              <span class="chroma-dot dot-green"></span>
+              <b>شاشة خضراء كروما (#00FF00 Green Screen)</b>
+              <span class="tpl-rec-chip">الأكثر توافقاً ⭐</span>
+            </div>
+            <p>تصدير فيديو MP4 أو WebM بخلفية خضراء كروما نقية #00FF00. في Premiere Pro استخدم أداة "Ultra Key"، وفي CapCut اختر أداة "Chroma Key" لتفريغ اللون بنقرة واحدة.</p>
+          </div>
+        </label>
+
+        <label class="tpl-mode-card mode-alpha">
+          <input type="radio" name="tplOverlayMode" value="alpha">
+          <div class="tpl-card-content">
+            <div class="tpl-card-badge-row">
+              <span class="chroma-dot dot-alpha"></span>
+              <b>فيديو شفاف بالكامل (Transparent Alpha - WebM VP9)</b>
+              <span class="tpl-alpha-chip">بدون كروما (قناة Alpha)</span>
+            </div>
+            <p>فيديو مفرّغ شفاف 100% بدون أي خلفية (كوديك VP9). يتم وضعه على التايملاين في برامج المونتاج ويعمل مباشرة بدون الحاجة لأي مفتاح تفريغ لوني.</p>
+          </div>
+        </label>
+
+        <label class="tpl-mode-card mode-blue">
+          <input type="radio" name="tplOverlayMode" value="blue">
+          <div class="tpl-card-content">
+            <div class="tpl-card-badge-row">
+              <span class="chroma-dot dot-blue"></span>
+              <b>شاشة زرقاء كروما (#0000FF Blue Screen)</b>
+            </div>
+            <p>كروما زرقاء نقية #0000FF — ممتازة في حال كان لون الهوية أو شعار الخبر أخضر نيون لمنع تداخل الألوان أثناء التفريغ.</p>
+          </div>
+        </label>
+      </div>
+
+      <!-- Section 2: Timing, FPS & Output Settings -->
+      <div class="tpl-settings-panel">
+        <div class="tpl-dur-hud">
+          <span class="tpl-dur-label">⏱ مدة الفيديو المحسوبة تلقائياً:</span>
+          <b id="tplVideoDurDisplay" class="tpl-dur-value">0.0 ثانية</b>
+          <small class="tpl-dur-hint">تتطابق المدة مع مجموع مقاطع الترجمة والعناوين في التايملاين مع انيميشن التبديل.</small>
+        </div>
+
+        <div class="tpl-fields-grid">
+          <div>
+            <label for="tplVideoCustomDur">تحديد مدة مخصصة (ثواني - اختياري):</label>
+            <input type="number" id="tplVideoCustomDur" min="2" max="600" step="0.5" placeholder="تلقائي حسب المقاطع...">
+          </div>
+          <div>
+            <label for="tplVideoFps">معدل الإطارات (FPS):</label>
+            <select id="tplVideoFps">
+              <option value="30" selected>30 FPS (قياسي وسريع)</option>
+              <option value="60">60 FPS (فائق السلاسة والأناقة)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tplVideoFormat">صيغة الملف:</label>
+            <select id="tplVideoFormat">
+              <option value="mp4" selected>MP4 (توافق عالمي للأجهزة)</option>
+              <option value="webm">WebM (فيديو ويب حديث)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <label class="ck tpl-gradient-ck">
+          <input type="checkbox" id="tplVideoGradient">
+          <span>تضمين التدرج الداكن السفلي خلف العناوين (يُفضل تركه مغلقاً في الكروما للحصول على لون #00FF00 نقي 100% بدون أي هالات)</span>
+        </label>
+      </div>
+
+      <!-- Section 3: Action Buttons & Live Status -->
+      <div class="tpl-actions-row">
+        <button id="btnStartTemplateExport" class="pri btn-start-tpl-export" type="button">🎬 بدء تصدير فيديو القالب الآن</button>
+        <button id="btnCancelTemplateExport" class="sm" type="button">إلغاء</button>
+      </div>
+      <div id="tplVideoStatus" class="pub-webhook-status">جاهز للتصدير</div>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

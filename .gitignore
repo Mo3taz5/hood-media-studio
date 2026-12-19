@@ -1,0 +1,7 @@
+﻿node_modules/
+dist/
+posts/
+*.mp4
+*.webm
+.env
+.env.*

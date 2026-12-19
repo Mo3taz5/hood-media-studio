@@ -1,0 +1,22 @@
+{
+  "name": "hood-media-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Hood Media Studio - image posts and news videos with the Hood template, in one tool",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src test",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "mp4-muxer": "^5.2.2",
+    "webm-muxer": "^5.1.4"
+  }
+}
